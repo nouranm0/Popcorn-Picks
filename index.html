@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Popcorn Picks</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body onload="startApp()">
+
+    <header>
+        <h1>🍿 Popcorn Picks</h1>
+        <p id="greeting"></p>
+        <nav>
+            <button onclick="history.back()">⬅ Back</button>
+            <button onclick="location.reload()">🔄 Reload</button>
+            <button onclick="clearMyData()">🗑 Clear my data</button>
+        </nav>
+    </header>
+
+    <main>
+        <p id="tip" class="tip">💡 Tip: click this box to dismiss it (it only works once!)</p>
+
+        <!-- Filters -->
+        <section id="filters">
+            <input type="text" id="searchBox" placeholder="Search by title..."
+                   onfocus="this.classList.add('focused')"
+                   onblur="this.classList.remove('focused')">
+            <button onclick="searchMovies()">🔍 Search</button>
+
+            <select id="genreSelect" onchange="filterMovies()">
+                <option value="All">All genres</option>
+            </select>
+
+            <button onclick="surpriseMe()">🎲 Surprise me!</button>
+            <button id="loadMoreBtn" onclick="loadMoreMovies()">⬇ Load more</button>
+        </section>
+
+        <p id="surpriseBox" class="hidden"></p>
+        <p id="statusMsg"></p>
+
+        <!-- Movie cards are created by JavaScript -->
+        <section id="movieGrid"></section>
+
+        <div class="two-columns">
+            <!-- Watchlist -->
+            <section class="panel">
+                <h2>⭐ My Watchlist</h2>
+                <ul id="watchlist"></ul>
+                <p id="watchEmpty">Nothing here yet. Add some movies!</p>
+            </section>
+
+            <!-- Suggest a movie form -->
+            <section class="panel">
+                <h2>➕ Suggest a Movie</h2>
+                <form name="suggestForm" onsubmit="addMovie(event)">
+                    <label>Title: <input type="text" name="movieTitle"></label>
+                    <label>Year: <input type="text" name="movieYear" size="6"></label>
+                    <label>Genre:
+                        <select name="movieGenre">
+                            <option>Action</option>
+                            <option>Comedy</option>
+                            <option>Drama</option>
+                            <option>Sci-Fi</option>
+                            <option>Animation</option>
+                            <option>Horror</option>
+                        </select>
+                    </label>
+                    <label>Rating (0-10): <input type="text" name="movieRating" size="4"></label>
+                    <button type="submit">Add movie</button>
+                </form>
+                <p id="formMsg"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>Popcorn Picks &copy;</p>
+    </footer>
+</body>
+</html>

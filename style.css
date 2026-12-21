@@ -1,0 +1,168 @@
+/* ===== Popcorn Picks - style.css ===== */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #fff8e7;
+    color: #333;
+}
+
+header {
+    background-color: #c0392b;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+header nav button {
+    margin: 4px;
+}
+
+main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+/* Buttons */
+button {
+    background-color: #f39c12;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #d68910;
+}
+
+/* Filters */
+#filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+input[type="text"], select {
+    padding: 7px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+}
+
+/* Class added by the onfocus attribute in JS */
+input[type="text"].focused {
+    border-color: #c0392b;
+    background-color: #ffffe0;
+}
+
+/* Tip box */
+.tip {
+    background-color: #fdebd0;
+    padding: 8px;
+    border-left: 5px solid #f39c12;
+    cursor: pointer;
+}
+
+/* Movie grid */
+#movieGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 15px 0;
+}
+
+.card {
+    background-color: white;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.card:hover {
+    background-color: #fef5e7;
+}
+
+.card img {
+    width: 100%;
+    border-radius: 6px;
+}
+
+.poster {
+    font-size: 50px;
+}
+
+.card h3 {
+    margin: 5px 0;
+}
+
+.meta {
+    font-size: 13px;
+    color: #777;
+}
+
+.description {
+    font-size: 13px;
+    text-align: left;
+}
+
+/* Two columns for watchlist and form */
+.two-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.panel {
+    flex: 1;
+    min-width: 280px;
+    background-color: white;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.panel label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+#watchlist li {
+    margin-bottom: 6px;
+}
+
+#watchlist button {
+    padding: 2px 8px;
+    margin-left: 6px;
+    background-color: #c0392b;
+}
+
+/* Messages */
+#surpriseBox {
+    background-color: #d5f5e3;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 18px;
+}
+
+.error {
+    color: red;
+}
+
+.success {
+    color: green;
+}
+
+.hidden {
+    display: none !important;
+}
+
+footer {
+    background-color: #333;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    margin-top: 20px;
+}
