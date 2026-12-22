@@ -1,14 +1,31 @@
-// Step 1: show popular movies from TMDB
+// Home page: popular movies and search
 
 var API_URL = "https://api.themoviedb.org/3";
 var IMAGE_URL = "https://image.tmdb.org/t/p/w342";
 
 // Runs when the page loads (see <body onload="startApp()">)
 function startApp() {
-    loadPopularMovies();
+    loadMovies("/movie/popular?");
+
+    // Pressing Enter in the search box also searches
+    document.getElementById("searchBox").addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            searchMovies();
+        }
+    });
 }
 
-function loadPopularMovies() {
+function searchMovies() {
+    var text = document.getElementById("searchBox").value.trim();
+
+    if (text === "") {
+        loadMovies("/movie/popular?");
+    } else {
+        loadMovies("/search/movie?query=" + encodeURIComponent(text) + "&");
+    }
+}
+
+function loadMovies(path) {
     var status = document.getElementById("statusMsg");
 
     if (typeof TMDB_API_KEY === "undefined") {
@@ -19,12 +36,13 @@ function loadPopularMovies() {
     status.textContent = "Loading movies...";
 
     var request = new XMLHttpRequest();
-    request.open("GET", API_URL + "/movie/popular?api_key=" + TMDB_API_KEY);
+    request.open("GET", API_URL + path + "api_key=" + TMDB_API_KEY);
 
     request.onload = function () {
         if (request.status === 200) {
-            status.textContent = "";
-            showMovies(JSON.parse(request.responseText).results);
+            var movies = JSON.parse(request.responseText).results;
+            status.textContent = movies.length ? "" : "No movies found.";
+            showMovies(movies);
         } else {
             status.textContent = "Could not load movies (error " + request.status + ").";
         }
