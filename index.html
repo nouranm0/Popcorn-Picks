@@ -34,7 +34,6 @@
             </select>
 
             <button onclick="surpriseMe()">🎲 Surprise me!</button>
-            <button id="loadMoreBtn" onclick="loadMoreMovies()">⬇ Load more</button>
         </section>
 
         <p id="surpriseBox" class="hidden"></p>
@@ -42,7 +41,9 @@
 
         <!-- Movie cards are created by JavaScript -->
         <section id="movieGrid"></section>
-
+        <p style="text-align: center;">
+            <button id="loadMoreBtn" onclick="loadMoreMovies()">⬇ Load more</button>
+        </p>
         <div class="two-columns">
             <!-- Watchlist -->
             <section class="panel">
