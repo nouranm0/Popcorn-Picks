@@ -1,0 +1,67 @@
+// Step 1: show popular movies from TMDB
+
+var API_URL = "https://api.themoviedb.org/3";
+var IMAGE_URL = "https://image.tmdb.org/t/p/w342";
+
+// Runs when the page loads (see <body onload="startApp()">)
+function startApp() {
+    loadPopularMovies();
+}
+
+function loadPopularMovies() {
+    var status = document.getElementById("statusMsg");
+
+    if (typeof TMDB_API_KEY === "undefined") {
+        status.textContent = "config.js is missing or not loaded.";
+        return;
+    }
+
+    status.textContent = "Loading movies...";
+
+    var request = new XMLHttpRequest();
+    request.open("GET", API_URL + "/movie/popular?api_key=" + TMDB_API_KEY);
+
+    request.onload = function () {
+        if (request.status === 200) {
+            status.textContent = "";
+            showMovies(JSON.parse(request.responseText).results);
+        } else {
+            status.textContent = "Could not load movies (error " + request.status + ").";
+        }
+    };
+
+    request.onerror = function () {
+        status.textContent = "Network error. Check your internet connection.";
+    };
+
+    request.send();
+}
+
+function showMovies(movies) {
+    var grid = document.getElementById("movieGrid");
+    grid.innerHTML = "";
+
+    movies.forEach(function (movie) {
+        var card = document.createElement("div");
+        card.className = "card";
+
+        if (movie.poster_path) {
+            var poster = document.createElement("img");
+            poster.src = IMAGE_URL + movie.poster_path;
+            poster.alt = movie.title;
+            card.appendChild(poster);
+        }
+
+        var title = document.createElement("h3");
+        title.textContent = movie.title;
+        card.appendChild(title);
+
+        var info = document.createElement("p");
+        info.className = "meta";
+        var year = (movie.release_date || "").slice(0, 4);
+        info.textContent = year + " ⭐ " + movie.vote_average.toFixed(1);
+        card.appendChild(info);
+
+        grid.appendChild(card);
+    });
+}
