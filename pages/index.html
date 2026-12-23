@@ -7,8 +7,7 @@
     <link rel="stylesheet" href="../style/style.css">
 
 </head>
-<body onload="startApp()">
-
+<body onload="applyTheme(); startApp()">
     <header>
         <h1>🍿 Popcorn Picks</h1>
         <p id="greeting"></p>
@@ -17,6 +16,9 @@
             <button onclick="location.reload()">🔄 Reload</button>
             <button onclick="clearMyData()">🗑 Clear my data</button>
             <button onclick="Watchlist()">🎬 Watchlist</button>
+        <button id="themeToggle" onclick="toggleTheme()">
+    🌙 Dark Mode
+</button>
         </nav>
     </header>
 
@@ -54,6 +56,7 @@
 <script src="../script/storage.js"></script>
 <script src="../script/script.js"></script>
     <script src="../script/watchlist.js"></script>
+<script src="../script/theme.js"></script>
 </body>
 </html>
     
