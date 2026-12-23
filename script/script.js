@@ -136,7 +136,7 @@ function getShownMovies() {
 
 // Runs when the genre dropdown changes
 function filterMovies() {
-    if (currentPath.indexOf("/search/") === 0) {
+    if (isFixedList()) {
         displayMovies(); // TMDB search has no genre option, so filter the results
     } else {
         loadMovies(getBrowsePath(), 1);
@@ -146,7 +146,7 @@ function filterMovies() {
 function displayMovies() {
     var movies = getShownMovies();
     var sort = document.getElementById("sortSelect").value;
-    if (currentPath.indexOf("/search/") === 0 && sort !== "popular") {
+    if (isFixedList() && sort !== "popular") {
         movies.sort(function (a, b) {
             if (sort === "rating") {
                 return b.vote_average - a.vote_average;
@@ -161,7 +161,7 @@ function displayMovies() {
 // Picks from the first 20 pages of TMDB (about 400 movies)
 function surpriseMe() {
     // During a search, pick from the search results
-    if (currentPath.indexOf("/search/") === 0) {
+    if (isFixedList()) {
         showSurprise(getShownMovies());
         return;
     }
@@ -331,4 +331,28 @@ function saveName() {
 
 function updateClock() {
     document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+}
+// Switches tab and resets the search and filters
+function showTab(path) {
+    document.getElementById("searchBox").value = "";
+    document.getElementById("genreSelect").value = "All";
+    document.getElementById("ratingSelect").value = "0";
+    document.getElementById("sortSelect").value = "popular";
+    loadMovies(path, 1);
+}
+
+// Lists that TMDB can't filter, so we filter them ourselves
+function isFixedList() {
+    return currentPath.indexOf("/search/") === 0 ||
+        currentPath.indexOf("/movie/top_rated") === 0 ||
+        currentPath.indexOf("primary_release_date.gte") !== -1;}
+// Movies first released in cinemas in the last 45 days
+function showNowPlaying() {
+    var today = new Date();
+    var start = new Date();
+    start.setDate(today.getDate() - 45);
+
+    showTab("/discover/movie?primary_release_date.gte=" + start.toISOString().slice(0, 10) +
+        "&primary_release_date.lte=" + today.toISOString().slice(0, 10) +
+        "&with_release_type=2|3&sort_by=popularity.desc&");
 }
