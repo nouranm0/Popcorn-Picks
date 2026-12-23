@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
     <link rel="stylesheet" href="../style/style.css">
 
 </head>
+
 <body onload="applyTheme(); startApp()">
     <header>
         <h1>🍿 Popcorn Picks</h1>
@@ -20,9 +22,9 @@
             <button onclick="location.reload()">🔄 Reload</button>
             <button onclick="clearMyData()">🗑 Clear my data</button>
             <button onclick="Watchlist()">🎬 Watchlist</button>
-        <button id="themeToggle" onclick="toggleTheme()">
-    🌙 Dark Mode
-</button>
+            <button id="themeToggle" onclick="toggleTheme()">
+                🌙 Dark Mode
+            </button>
         </nav>
     </header>
 
@@ -30,13 +32,19 @@
 
         <!-- Filters -->
         <section id="filters">
-            <input type="text" id="searchBox" placeholder="Search by title..."
-                   onfocus="this.classList.add('focused')"
-                   onblur="this.classList.remove('focused')">
+            <input type="text" id="searchBox" placeholder="Search by title..." onfocus="this.classList.add('focused')"
+                onblur="this.classList.remove('focused')">
             <button onclick="searchMovies()">🔍 Search</button>
 
             <select id="genreSelect" onchange="filterMovies()">
                 <option value="All">All genres</option>
+            </select>
+
+            <select id="ratingSelect" onchange="filterMovies()">
+                <option value="0">Any rating</option>
+                <option value="6">6+ ⭐</option>
+                <option value="7">7+ ⭐</option>
+                <option value="8">8+ ⭐</option>
             </select>
 
             <button onclick="surpriseMe()">🎲 Surprise me!</button>
@@ -50,7 +58,7 @@
         <p style="text-align: center;">
             <button id="loadMoreBtn" onclick="loadMoreMovies()">⬇ Load more</button>
         </p>
-       
+
     </main>
 
     <footer>
@@ -58,10 +66,10 @@
         <p id="clock"></p>
     </footer>
     <script src="../script/config.js"></script>
-<script src="../script/storage.js"></script>
-<script src="../script/script.js"></script>
+    <script src="../script/storage.js"></script>
+    <script src="../script/script.js"></script>
     <script src="../script/watchlist.js"></script>
-<script src="../script/theme.js"></script>
+    <script src="../script/theme.js"></script>
 </body>
+
 </html>
-    

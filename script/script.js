@@ -65,11 +65,21 @@ function loadGenres() {
 // The list to show when there is no search: popular, or the chosen genre
 function getBrowsePath() {
     var genre = document.getElementById("genreSelect").value;
+    var rating = document.getElementById("ratingSelect").value;
 
-    if (genre === "All") {
+    if (genre === "All" && rating === "0") {
         return "/movie/popular?";
     }
-    return "/discover/movie?with_genres=" + genre + "&sort_by=popularity.desc&";
+
+    var path = "/discover/movie?sort_by=popularity.desc&";
+    if (genre !== "All") {
+        path += "with_genres=" + genre + "&";
+    }
+    if (rating !== "0") {
+        // vote_count skips movies rated by only a few people
+        path += "vote_average.gte=" + rating + "&vote_count.gte=100&";
+    }
+    return path;
 }
 
 function searchMovies() {
@@ -103,9 +113,11 @@ function loadMovies(path, page) {
 // The loaded movies that match the chosen genre
 function getShownMovies() {
     var genre = document.getElementById("genreSelect").value;
+    var rating = Number(document.getElementById("ratingSelect").value);
 
     return allMovies.filter(function (movie) {
-        return genre === "All" || movie.genre_ids.indexOf(Number(genre)) !== -1;
+        var genreOk = genre === "All" || movie.genre_ids.indexOf(Number(genre)) !== -1;
+        return genreOk && movie.vote_average >= rating;
     });
 }
 
@@ -138,7 +150,13 @@ function surpriseMe() {
 
     var page = Math.floor(Math.random() * 20) + 1;
     getJSON(getBrowsePath() + "page=" + page + "&", function (data) {
-        showSurprise(data.results);
+        if (data.results.length > 0) {
+            showSurprise(data.results);
+        } else {
+            getJSON(getBrowsePath() + "page=1&", function (first) {
+                showSurprise(first.results);
+            });
+        }
     });
 }
 
