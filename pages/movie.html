@@ -9,13 +9,15 @@
     <link rel="stylesheet" href="../style/style.css">
 </head>
 
-<body onload="startMoviePage()">
-
-    <header>
+<body onload="applyTheme(); startMoviePage()">
+        <header>
         <h1>🍿 Popcorn Picks</h1>
         <nav>
             <a href="../pages/index.html">Home</a>
             <a href="../pages/watchlist.html">My Watchlist</a>
+            <button id="themeToggle" onclick="toggleTheme()">
+                🌙 Dark Mode
+            </button>
         </nav>
     </header>
 
@@ -38,13 +40,14 @@
 
                 <select id="movieStatusSelect">
                     <option value="To Watch">To Watch</option>
-                    <option value="Watching">Watching</option>
                     <option value="Watched">Watched</option>
                 </select>
 
-                <h3>My Rating</h3>
-                <div id="starRating"></div>
-                <p id="ratingText">No rating yet</p>
+                <div id="ratingSection">
+                    <h3>My Rating</h3>
+                    <div id="starRating"></div>
+                    <p id="ratingText">No rating yet</p>
+                </div>
 
                 <h3>My Comment</h3>
                 <textarea
@@ -64,6 +67,7 @@
     <script src="../script/config.js"></script>
     <script src="../script/storage.js"></script>
     <script src="../script/movie.js"></script>
+<script src="../script/theme.js"></script>
 
 </body>
 </html>

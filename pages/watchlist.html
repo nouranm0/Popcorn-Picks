@@ -8,8 +8,8 @@
 
     <link rel="stylesheet" href="../style/style.css">
 </head>
-<body onload="startWatchlist()">
-
+<body onload="applyTheme(); startWatchlist()">
+   
     
     <header>
         <h1>🍿 My Watchlist</h1>
@@ -17,6 +17,9 @@
         <nav>
             <a href="../pages/index.html">Home</a>
             <button onclick="clearWatchlist()">Clear All</button>
+             <button id="themeToggle" onclick="toggleTheme()">
+    🌙 Dark Mode
+</button>
         </nav>
     </header>
 
@@ -26,9 +29,31 @@
             <!-- Statistics -->
         </section>
 
-        <section id="watchlistControls">
-            <!-- Filter and Sort -->
-        </section>
+        
+<section id="watchlistControls">
+
+    <input
+        type="text"
+        id="watchSearch"
+        placeholder="Search movies..."
+        oninput="displayWatchlist()"
+    >
+
+    <select id="statusFilter" onchange="displayWatchlist()">
+        <option value="All">All Movies</option>
+        <option value="To Watch">To Watch</option>
+        <option value="Watched">Watched</option>
+    </select>
+
+    <select id="sortBy" onchange="displayWatchlist()">
+        <option value="default">Sort By</option>
+        <option value="title">Name (A-Z)</option>
+        <option value="year">Release Year (Newest)</option>
+        <option value="rating">My Rating (Highest)</option>
+        <option value="tmdb">TMDB Rating (Highest)</option>
+    </select>
+
+</section>
 
         <section id="watchlistGrid">
             <!-- Movie cards -->
@@ -39,7 +64,9 @@
         </p>
 
     </main>
+
 <script src="../script/storage.js"></script>
+<script src="../script/theme.js"></script>
 <script src="../script/watchlist.js"></script>
 </body>
 </html>

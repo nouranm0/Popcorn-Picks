@@ -165,7 +165,8 @@ function createCard(movie) {
 
     card.style.cursor = "pointer";
 
-card.addEventListener("click", function () {
+card.addEventListener("click", function (event) {
+    event.stopPropagation();
     window.location.href = "movie.html?id=" + movie.id;
 });
 
@@ -176,6 +177,27 @@ card.addEventListener("click", function () {
     var rating = (movie.vote_average || 0).toFixed(1);
     info.textContent = year + " ⭐ " + rating;
     card.appendChild(info);
+
+    // Show user's personal rating
+var watchlist = getWatchlist();
+
+var savedMovie = watchlist.find(function (item) {
+    return item.id === movie.id;
+});
+
+if (savedMovie && savedMovie.userRating > 0) {
+
+    var userRating = document.createElement("p");
+
+    userRating.className = "user-rating";
+
+    userRating.textContent =
+        "Your Rating: " +
+        "★".repeat(savedMovie.userRating) +
+        "☆".repeat(5 - savedMovie.userRating);
+
+    card.appendChild(userRating);
+}
 
     var button = document.createElement("button");
     button.textContent = "Add to Watchlist";
