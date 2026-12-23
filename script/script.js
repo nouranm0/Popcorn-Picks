@@ -66,18 +66,31 @@ function loadGenres() {
 function getBrowsePath() {
     var genre = document.getElementById("genreSelect").value;
     var rating = document.getElementById("ratingSelect").value;
+    var sort = document.getElementById("sortSelect").value;
 
-    if (genre === "All" && rating === "0") {
+    if (genre === "All" && rating === "0" && sort === "popular") {
         return "/movie/popular?";
     }
 
-    var path = "/discover/movie?sort_by=popularity.desc&";
+    var path = "/discover/movie?";
     if (genre !== "All") {
         path += "with_genres=" + genre + "&";
     }
     if (rating !== "0") {
-        // vote_count skips movies rated by only a few people
-        path += "vote_average.gte=" + rating + "&vote_count.gte=100&";
+        path += "vote_average.gte=" + rating + "&";
+    }
+    // vote_count skips movies rated by only a few people
+    if (rating !== "0" || sort === "rating") {
+        path += "vote_count.gte=100&";
+    }
+
+    if (sort === "rating") {
+        path += "sort_by=vote_average.desc&";
+    } else if (sort === "year") {
+        var today = new Date().toISOString().slice(0, 10); // no unreleased movies
+        path += "sort_by=primary_release_date.desc&primary_release_date.lte=" + today + "&";
+    } else {
+        path += "sort_by=popularity.desc&";
     }
     return path;
 }
@@ -132,6 +145,15 @@ function filterMovies() {
 
 function displayMovies() {
     var movies = getShownMovies();
+    var sort = document.getElementById("sortSelect").value;
+    if (currentPath.indexOf("/search/") === 0 && sort !== "popular") {
+        movies.sort(function (a, b) {
+            if (sort === "rating") {
+                return b.vote_average - a.vote_average;
+            }
+            return (b.release_date || "").localeCompare(a.release_date || "");
+        });
+    }
     showMovies(movies);
     document.getElementById("statusMsg").textContent = movies.length ? "" : "No movies found.";
 }
