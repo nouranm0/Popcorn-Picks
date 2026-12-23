@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Popcorn Picks</title>
+    <link rel="stylesheet" href="../style/style.css">
+
+</head>
+<body onload="startApp()">
+
+    <header>
+        <h1>🍿 Popcorn Picks</h1>
+        <p id="greeting"></p>
+        <nav>
+            <button onclick="history.back()">⬅ Back</button>
+            <button onclick="location.reload()">🔄 Reload</button>
+            <button onclick="clearMyData()">🗑 Clear my data</button>
+            <button onclick="Watchlist()">🎬 Watchlist</button>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Filters -->
+        <section id="filters">
+            <input type="text" id="searchBox" placeholder="Search by title..."
+                   onfocus="this.classList.add('focused')"
+                   onblur="this.classList.remove('focused')">
+            <button onclick="searchMovies()">🔍 Search</button>
+
+            <select id="genreSelect" onchange="filterMovies()">
+                <option value="All">All genres</option>
+            </select>
+
+            <button onclick="surpriseMe()">🎲 Surprise me!</button>
+        </section>
+
+        <p id="surpriseBox" class="hidden"></p>
+        <p id="statusMsg"></p>
+
+        <!-- Movie cards are created by JavaScript -->
+        <section id="movieGrid"></section>
+        <p style="text-align: center;">
+            <button id="loadMoreBtn" onclick="loadMoreMovies()">⬇ Load more</button>
+        </p>
+       
+    </main>
+
+    <footer>
+        <p>Popcorn Picks &copy;</p>
+    </footer>
+    <script src="../script/config.js"></script>
+<script src="../script/storage.js"></script>
+<script src="../script/script.js"></script>
+    <script src="../script/watchlist.js"></script>
+</body>
+</html>
+    

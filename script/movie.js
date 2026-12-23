@@ -1,0 +1,263 @@
+var API_URL = "https://api.themoviedb.org/3";
+var IMAGE_URL = "https://image.tmdb.org/t/p/w500";
+
+var currentMovie = null;
+
+// Get movie ID from URL
+function startMoviePage() {
+    var params = new URLSearchParams(window.location.search);
+    var movieId = params.get("id");
+
+    if (!movieId) {
+        document.getElementById("movieStatus").textContent =
+            "Movie ID is missing!";
+        return;
+    }
+
+    loadMovieDetails(movieId);
+}
+
+// Fetch movie details from TMDB
+function loadMovieDetails(movieId) {
+    var request = new XMLHttpRequest();
+
+    request.open(
+        "GET",
+        API_URL + "/movie/" + movieId + "?api_key=" + TMDB_API_KEY
+    );
+
+    request.onload = function () {
+        if (request.status === 200) {
+            currentMovie = JSON.parse(request.responseText);
+
+            displayMovieDetails();
+            displayMyActivity();
+        } else {
+            document.getElementById("movieStatus").textContent =
+                "Could not load movie details.";
+        }
+    };
+
+    request.onerror = function () {
+        document.getElementById("movieStatus").textContent =
+            "Network error!";
+    };
+
+    request.send();
+}
+
+// Display movie information
+function displayMovieDetails() {
+    var container = document.getElementById("movieDetails");
+
+    container.innerHTML = "";
+
+    var poster = document.createElement("img");
+
+    if (currentMovie.poster_path) {
+        poster.src = IMAGE_URL + currentMovie.poster_path;
+        poster.alt = currentMovie.title;
+    }
+
+    var title = document.createElement("h1");
+    title.textContent = currentMovie.title;
+
+    var year = document.createElement("p");
+    year.textContent =
+        "Release Date: " + (currentMovie.release_date || "Unknown");
+
+    var rating = document.createElement("p");
+    rating.textContent =
+        "TMDB Rating: " + currentMovie.vote_average.toFixed(1) + " ⭐";
+
+    var genres = document.createElement("p");
+    genres.textContent =
+        "Genres: " + currentMovie.genres.map(function (genre) {
+            return genre.name;
+        }).join(", ");
+
+    var overview = document.createElement("p");
+    overview.textContent = currentMovie.overview || "No description available.";
+
+    var runtime = document.createElement("p");
+    runtime.textContent =
+        "Runtime: " + (currentMovie.runtime || "Unknown") + " minutes";
+
+    container.appendChild(poster);
+    container.appendChild(title);
+    container.appendChild(year);
+    container.appendChild(rating);
+    container.appendChild(genres);
+    container.appendChild(runtime);
+    container.appendChild(overview);
+
+    document.getElementById("movieStatus").textContent = "";
+}
+// Find this movie in localStorage
+function getCurrentMovieRecord() {
+    var movies = getWatchlist();
+
+    return movies.find(function (movie) {
+        return movie.id === currentMovie.id;
+    });
+}
+
+// Display personal activity
+function displayMyActivity() {
+    var record = getCurrentMovieRecord();
+
+    var notInWatchlist = document.getElementById("notInWatchlist");
+    var activity = document.getElementById("watchlistActivity");
+
+    if (!record) {
+        notInWatchlist.style.display = "block";
+        activity.style.display = "none";
+
+        document.getElementById("addMovieBtn").onclick = addCurrentMovie;
+        return;
+    }
+
+    notInWatchlist.style.display = "none";
+    activity.style.display = "block";
+
+    document.getElementById("movieStatusSelect").value =
+        record.status || "To Watch";
+
+    document.getElementById("movieComment").value =
+        record.comment || "";
+
+    displayStars(record.userRating || 0);
+
+    document.getElementById("movieStatusSelect").onchange = updateStatus;
+
+    document.getElementById("saveCommentBtn").onclick = saveComment;
+
+    document.getElementById("removeMovieBtn").onclick = removeCurrentMovie;
+}
+
+// Add current movie
+function addCurrentMovie() {
+    var movies = getWatchlist();
+
+    var newMovie = {
+        id: currentMovie.id,
+        title: currentMovie.title,
+        poster_path: currentMovie.poster_path,
+        release_date: currentMovie.release_date,
+        vote_average: currentMovie.vote_average,
+        genre_ids: currentMovie.genres.map(function (genre) {
+            return genre.id;
+        }),
+        overview: currentMovie.overview,
+        status: "To Watch",
+        userRating: 0,
+        comment: ""
+    };
+
+    movies.push(newMovie);
+    saveWatchlist(movies);
+
+    displayMyActivity();
+}
+
+// Update status
+function updateStatus() {
+    var movies = getWatchlist();
+    var newStatus = document.getElementById("movieStatusSelect").value;
+
+    movies = movies.map(function (movie) {
+        if (movie.id === currentMovie.id) {
+            movie.status = newStatus;
+        }
+
+        return movie;
+    });
+
+    saveWatchlist(movies);
+    showActivityMessage("Status updated!");
+}
+
+// Display rating stars
+function displayStars(rating) {
+    var container = document.getElementById("starRating");
+
+    container.innerHTML = "";
+
+    for (var i = 1; i <= 5; i++) {
+        var star = document.createElement("button");
+
+        star.textContent = i <= rating ? "★" : "☆";
+        star.style.fontSize = "28px";
+        star.style.color = "#f5b301";
+        star.style.background = "none";
+        star.style.border = "none";
+        star.style.cursor = "pointer";
+
+        star.addEventListener("click", function (event) {
+            var selectedRating = Number(event.currentTarget.value);
+            updateRating(selectedRating);
+        });
+
+        star.value = i;
+        container.appendChild(star);
+    }
+
+    document.getElementById("ratingText").textContent =
+        rating > 0 ? "Your Rating: " + rating + "/5" : "No rating yet";
+}
+
+// Save selected rating
+function updateRating(rating) {
+    var movies = getWatchlist();
+
+    movies = movies.map(function (movie) {
+        if (movie.id === currentMovie.id) {
+            movie.userRating = rating;
+        }
+
+        return movie;
+    });
+
+    saveWatchlist(movies);
+    displayStars(rating);
+    showActivityMessage("Rating saved!");
+}
+
+// Save comment
+function saveComment() {
+    var comment = document.getElementById("movieComment").value;
+    var movies = getWatchlist();
+
+    movies = movies.map(function (movie) {
+        if (movie.id === currentMovie.id) {
+            movie.comment = comment;
+        }
+
+        return movie;
+    });
+
+    saveWatchlist(movies);
+    showActivityMessage("Comment saved!");
+}
+
+// Remove movie
+function removeCurrentMovie() {
+    var confirmed = confirm("Remove this movie from your watchlist?");
+
+    if (!confirmed) return;
+
+    var movies = getWatchlist();
+
+    movies = movies.filter(function (movie) {
+        return movie.id !== currentMovie.id;
+    });
+
+    saveWatchlist(movies);
+    displayMyActivity();
+    showActivityMessage("Movie removed from watchlist.");
+}
+
+// Show messages
+function showActivityMessage(message) {
+    document.getElementById("activityMessage").textContent = message;
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>My Watchlist - Popcorn Picks</title>
+
+    <link rel="stylesheet" href="../style/style.css">
+</head>
+<body onload="startWatchlist()">
+
+    
+    <header>
+        <h1>🍿 My Watchlist</h1>
+
+        <nav>
+            <a href="../pages/index.html">Home</a>
+            <button onclick="clearWatchlist()">Clear All</button>
+        </nav>
+    </header>
+
+    <main>
+
+        <section id="stats">
+            <!-- Statistics -->
+        </section>
+
+        <section id="watchlistControls">
+            <!-- Filter and Sort -->
+        </section>
+
+        <section id="watchlistGrid">
+            <!-- Movie cards -->
+        </section>
+
+        <p id="watchEmpty">
+            Your watchlist is empty!
+        </p>
+
+    </main>
+<script src="../script/storage.js"></script>
+<script src="../script/watchlist.js"></script>
+</body>
+</html>
