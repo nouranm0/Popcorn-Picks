@@ -67,6 +67,27 @@
         <p style="text-align: center;">
             <button id="loadMoreBtn" onclick="loadMoreMovies()">⬇ Load more</button>
         </p>
+        <section class="panel">
+            <h2>➕ Suggest a Movie</h2>
+            <form name="suggestForm" onsubmit="addSuggestion(event)">
+                <label>Title: <input type="text" name="movieTitle"></label>
+                <label>Year: <input type="text" name="movieYear" size="6"></label>
+                <label>Genre:
+                    <select name="movieGenre">
+                        <option>Action</option>
+                        <option>Comedy</option>
+                        <option>Drama</option>
+                        <option>Sci-Fi</option>
+                        <option>Animation</option>
+                        <option>Horror</option>
+                    </select>
+                </label>
+                <label>Rating (0-10): <input type="text" name="movieRating" size="4"></label>
+                <button type="submit">Add movie</button>
+            </form>
+            <p id="formMsg"></p>
+            <ul id="suggestList"></ul>
+        </section>
 
     </main>
 
@@ -79,6 +100,7 @@
     <script src="../script/script.js"></script>
     <script src="../script/watchlist.js"></script>
     <script src="../script/theme.js"></script>
+    <script src="../script/suggest.js"></script>
 </body>
 
 </html>
