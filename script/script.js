@@ -163,6 +163,13 @@ function createCard(movie) {
     title.textContent = movie.title;
     card.appendChild(title);
 
+    card.style.cursor = "pointer";
+
+card.addEventListener("click", function () {
+    window.location.href = "movie.html?id=" + movie.id;
+});
+
+
     var info = document.createElement("p");
     info.className = "meta";
     var year = (movie.release_date || "").slice(0, 4);
@@ -170,7 +177,36 @@ function createCard(movie) {
     info.textContent = year + " ⭐ " + rating;
     card.appendChild(info);
 
+    var button = document.createElement("button");
+    button.textContent = "Add to Watchlist";
+    card.appendChild(button);
+    button.addEventListener("click", function () {
+        event.stopPropagation(); 
+        addToWatchlist(movie);
+        button.textContent = "Added!";
+        button.disabled = true;
+    });
     return card;
+}
+
+function addToWatchlist(movie) {
+    var watchlist = getWatchlist();
+
+    var alreadyExists = watchlist.some(function (item) {
+        return item.id === movie.id;
+    });
+
+    if (alreadyExists) {
+        alert("This movie is already in your watchlist!");
+        return;
+    }
+
+    movie.status = "To Watch";
+    movie.userRating = 0;
+    movie.comment = "";
+
+    watchlist.push(movie);
+    saveWatchlist(watchlist);
 }
 
 function showMovies(movies) {
@@ -180,4 +216,34 @@ function showMovies(movies) {
     movies.forEach(function (movie) {
         grid.appendChild(createCard(movie));
     });
+}
+
+function Watchlist(){
+    window.location.href = "../pages/watchlist.html";
+}
+
+function addToWatchlist(movie) {
+    var watchlist = getWatchlist();
+
+    var alreadyExists = watchlist.some(function (item) {
+        return item.id === movie.id;
+    });
+
+    if (alreadyExists) {
+        alert("This movie is already in your watchlist!");
+        return;
+    }
+
+    movie.status = "To Watch";
+    movie.userRating = 0;
+    movie.comment = "";
+
+    watchlist.push(movie);
+    saveWatchlist(watchlist);
+}
+function clearMyData() {
+    if (confirm("Are you sure you want to clear all your data? This cannot be undone.")) {
+        localStorage.clear();
+        location.reload();
+    }
 }

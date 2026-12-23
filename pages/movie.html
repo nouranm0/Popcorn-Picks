@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Movie Details - Popcorn Picks</title>
+
+    <link rel="stylesheet" href="../style/style.css">
+</head>
+
+<body onload="startMoviePage()">
+
+    <header>
+        <h1>🍿 Popcorn Picks</h1>
+        <nav>
+            <a href="../pages/index.html">Home</a>
+            <a href="../pages/watchlist.html">My Watchlist</a>
+        </nav>
+    </header>
+
+    <main>
+        <p id="movieStatus">Loading movie...</p>
+
+        <section id="movieDetails"></section>
+
+        <section id="myActivity">
+            <h2>My Movie Activity</h2>
+
+            <div id="notInWatchlist">
+                <p>This movie is not in your watchlist yet.</p>
+                <button id="addMovieBtn">Add to Watchlist</button>
+            </div>
+
+            <div id="watchlistActivity" style="display: none;">
+
+                <label for="movieStatusSelect">My Status:</label>
+
+                <select id="movieStatusSelect">
+                    <option value="To Watch">To Watch</option>
+                    <option value="Watching">Watching</option>
+                    <option value="Watched">Watched</option>
+                </select>
+
+                <h3>My Rating</h3>
+                <div id="starRating"></div>
+                <p id="ratingText">No rating yet</p>
+
+                <h3>My Comment</h3>
+                <textarea
+                    id="movieComment"
+                    placeholder="Write your thoughts about this movie..."
+                    rows="4">
+                </textarea>
+
+                <button id="saveCommentBtn">Save Comment</button>
+                <button id="removeMovieBtn">Remove from Watchlist</button>
+
+                <p id="activityMessage"></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="../script/config.js"></script>
+    <script src="../script/storage.js"></script>
+    <script src="../script/movie.js"></script>
+
+</body>
+</html>

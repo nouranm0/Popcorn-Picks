@@ -74,6 +74,41 @@ input[type="text"].focused {
     margin: 15px 0;
 }
 
+#watchlistGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 15px 0;
+}
+
+#stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+#stats p {
+    margin: 0;
+    padding: 10px 14px;
+    background: white;
+    border-radius: 6px;
+}
+
+#watchEmpty {
+    text-align: center;
+    padding: 24px;
+    background: white;
+    border-radius: 8px;
+}
+
+.watchlist-error {
+    color: #9b1c1c;
+    background: #fde8e7;
+    padding: 12px;
+    border-radius: 6px;
+}
+
 .card {
     background-color: white;
     border-radius: 8px;
