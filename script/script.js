@@ -9,6 +9,7 @@ var allMovies = [];                  // every movie loaded in this list
 
 // Runs when the page loads (see <body onload="startApp()">)
 function startApp() {
+    startExtras();
     loadGenres();
     loadMovies(currentPath, 1);
 
@@ -123,9 +124,25 @@ function displayMovies() {
     document.getElementById("statusMsg").textContent = movies.length ? "" : "No movies found.";
 }
 
-// Shows one random movie with its poster and description
+// Picks from the first 20 pages of TMDB (about 400 movies)
 function surpriseMe() {
-    var movies = getShownMovies();
+    // During a search, pick from the search results
+    if (currentPath.indexOf("/search/") === 0) {
+        showSurprise(getShownMovies());
+        return;
+    }
+
+    var box = document.getElementById("surpriseBox");
+    box.textContent = "🎲 Picking a movie...";
+    box.classList.remove("hidden");
+
+    var page = Math.floor(Math.random() * 20) + 1;
+    getJSON(getBrowsePath() + "page=" + page + "&", function (data) {
+        showSurprise(data.results);
+    });
+}
+
+function showSurprise(movies) {
     var box = document.getElementById("surpriseBox");
     box.innerHTML = "";
 
@@ -163,13 +180,11 @@ function createCard(movie) {
     title.textContent = movie.title;
     card.appendChild(title);
 
+    // Clicking the card opens the details page
     card.style.cursor = "pointer";
-
-card.addEventListener("click", function (event) {
-    event.stopPropagation();
-    window.location.href = "movie.html?id=" + movie.id;
-});
-
+    card.addEventListener("click", function () {
+        window.location.href = "movie.html?id=" + movie.id;
+    });
 
     var info = document.createElement("p");
     info.className = "meta";
@@ -178,57 +193,31 @@ card.addEventListener("click", function (event) {
     info.textContent = year + " ⭐ " + rating;
     card.appendChild(info);
 
-    // Show user's personal rating
-var watchlist = getWatchlist();
+    // Show the user's own rating
+    var savedMovie = getWatchlist().find(function (item) {
+        return item.id === movie.id;
+    });
 
-var savedMovie = watchlist.find(function (item) {
-    return item.id === movie.id;
-});
-
-if (savedMovie && savedMovie.userRating > 0) {
-
-    var userRating = document.createElement("p");
-
-    userRating.className = "user-rating";
-
-    userRating.textContent =
-        "Your Rating: " +
-        "★".repeat(savedMovie.userRating) +
-        "☆".repeat(5 - savedMovie.userRating);
-
-    card.appendChild(userRating);
-}
+    if (savedMovie && savedMovie.userRating > 0) {
+        var userRating = document.createElement("p");
+        userRating.className = "user-rating";
+        userRating.textContent = "Your Rating: " +
+            "★".repeat(savedMovie.userRating) +
+            "☆".repeat(5 - savedMovie.userRating);
+        card.appendChild(userRating);
+    }
 
     var button = document.createElement("button");
     button.textContent = "Add to Watchlist";
-    card.appendChild(button);
-    button.addEventListener("click", function () {
-        event.stopPropagation(); 
+    button.addEventListener("click", function (event) {
+        event.stopPropagation(); // don't open the details page
         addToWatchlist(movie);
         button.textContent = "Added!";
         button.disabled = true;
     });
+    card.appendChild(button);
+
     return card;
-}
-
-function addToWatchlist(movie) {
-    var watchlist = getWatchlist();
-
-    var alreadyExists = watchlist.some(function (item) {
-        return item.id === movie.id;
-    });
-
-    if (alreadyExists) {
-        alert("This movie is already in your watchlist!");
-        return;
-    }
-
-    movie.status = "To Watch";
-    movie.userRating = 0;
-    movie.comment = "";
-
-    watchlist.push(movie);
-    saveWatchlist(watchlist);
 }
 
 function showMovies(movies) {
@@ -240,7 +229,7 @@ function showMovies(movies) {
     });
 }
 
-function Watchlist(){
+function Watchlist() {
     window.location.href = "../pages/watchlist.html";
 }
 
@@ -263,9 +252,43 @@ function addToWatchlist(movie) {
     watchlist.push(movie);
     saveWatchlist(watchlist);
 }
+
 function clearMyData() {
     if (confirm("Are you sure you want to clear all your data? This cannot be undone.")) {
         localStorage.clear();
         location.reload();
     }
+}
+
+// Greeting, visit counter and live clock
+function startExtras() {
+    var visits = Number(sessionStorage.getItem("visits")) + 1;
+    sessionStorage.setItem("visits", visits);
+
+    showGreeting();
+    updateClock();
+    setInterval(updateClock, 1000);
+}
+
+// Shows the greeting, or the name box if we don't know the name yet
+function showGreeting() {
+    var name = localStorage.getItem("userName");
+
+    document.getElementById("nameBox").style.display = name ? "none" : "block";
+    document.getElementById("greeting").textContent = name
+        ? "Hello, " + name + "! Visits in this tab: " + sessionStorage.getItem("visits")
+        : "Welcome to Popcorn Picks!";
+}
+
+function saveName() {
+    var name = document.getElementById("nameInput").value.trim();
+
+    if (name) {
+        localStorage.setItem("userName", name);
+        showGreeting();
+    }
+}
+
+function updateClock() {
+    document.getElementById("clock").textContent = new Date().toLocaleTimeString();
 }

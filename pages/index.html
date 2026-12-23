@@ -11,6 +11,10 @@
     <header>
         <h1>🍿 Popcorn Picks</h1>
         <p id="greeting"></p>
+        <div id="nameBox" style="display: none;">
+            <input type="text" id="nameInput" placeholder="What's your name?">
+            <button onclick="saveName()">Save</button>
+        </div>
         <nav>
             <button onclick="history.back()">⬅ Back</button>
             <button onclick="location.reload()">🔄 Reload</button>
@@ -51,6 +55,7 @@
 
     <footer>
         <p>Popcorn Picks &copy;</p>
+        <p id="clock"></p>
     </footer>
     <script src="../script/config.js"></script>
 <script src="../script/storage.js"></script>
