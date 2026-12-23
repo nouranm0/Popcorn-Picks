@@ -9,6 +9,7 @@ var allMovies = [];                  // every movie loaded in this list
 
 // Runs when the page loads (see <body onload="startApp()">)
 function startApp() {
+    startExtras();
     loadGenres();
     loadMovies(currentPath, 1);
 
@@ -64,11 +65,34 @@ function loadGenres() {
 // The list to show when there is no search: popular, or the chosen genre
 function getBrowsePath() {
     var genre = document.getElementById("genreSelect").value;
+    var rating = document.getElementById("ratingSelect").value;
+    var sort = document.getElementById("sortSelect").value;
 
-    if (genre === "All") {
+    if (genre === "All" && rating === "0" && sort === "popular") {
         return "/movie/popular?";
     }
-    return "/discover/movie?with_genres=" + genre + "&sort_by=popularity.desc&";
+
+    var path = "/discover/movie?";
+    if (genre !== "All") {
+        path += "with_genres=" + genre + "&";
+    }
+    if (rating !== "0") {
+        path += "vote_average.gte=" + rating + "&";
+    }
+    // vote_count skips movies rated by only a few people
+    if (rating !== "0" || sort === "rating") {
+        path += "vote_count.gte=100&";
+    }
+
+    if (sort === "rating") {
+        path += "sort_by=vote_average.desc&";
+    } else if (sort === "year") {
+        var today = new Date().toISOString().slice(0, 10); // no unreleased movies
+        path += "sort_by=primary_release_date.desc&primary_release_date.lte=" + today + "&";
+    } else {
+        path += "sort_by=popularity.desc&";
+    }
+    return path;
 }
 
 function searchMovies() {
@@ -102,15 +126,17 @@ function loadMovies(path, page) {
 // The loaded movies that match the chosen genre
 function getShownMovies() {
     var genre = document.getElementById("genreSelect").value;
+    var rating = Number(document.getElementById("ratingSelect").value);
 
     return allMovies.filter(function (movie) {
-        return genre === "All" || movie.genre_ids.indexOf(Number(genre)) !== -1;
+        var genreOk = genre === "All" || movie.genre_ids.indexOf(Number(genre)) !== -1;
+        return genreOk && movie.vote_average >= rating;
     });
 }
 
 // Runs when the genre dropdown changes
 function filterMovies() {
-    if (currentPath.indexOf("/search/") === 0) {
+    if (isFixedList()) {
         displayMovies(); // TMDB search has no genre option, so filter the results
     } else {
         loadMovies(getBrowsePath(), 1);
@@ -119,13 +145,44 @@ function filterMovies() {
 
 function displayMovies() {
     var movies = getShownMovies();
+    var sort = document.getElementById("sortSelect").value;
+    if (isFixedList() && sort !== "popular") {
+        movies.sort(function (a, b) {
+            if (sort === "rating") {
+                return b.vote_average - a.vote_average;
+            }
+            return (b.release_date || "").localeCompare(a.release_date || "");
+        });
+    }
     showMovies(movies);
     document.getElementById("statusMsg").textContent = movies.length ? "" : "No movies found.";
 }
 
-// Shows one random movie with its poster and description
+// Picks from the first 20 pages of TMDB (about 400 movies)
 function surpriseMe() {
-    var movies = getShownMovies();
+    // During a search, pick from the search results
+    if (isFixedList()) {
+        showSurprise(getShownMovies());
+        return;
+    }
+
+    var box = document.getElementById("surpriseBox");
+    box.textContent = "🎲 Picking a movie...";
+    box.classList.remove("hidden");
+
+    var page = Math.floor(Math.random() * 20) + 1;
+    getJSON(getBrowsePath() + "page=" + page + "&", function (data) {
+        if (data.results.length > 0) {
+            showSurprise(data.results);
+        } else {
+            getJSON(getBrowsePath() + "page=1&", function (first) {
+                showSurprise(first.results);
+            });
+        }
+    });
+}
+
+function showSurprise(movies) {
     var box = document.getElementById("surpriseBox");
     box.innerHTML = "";
 
@@ -163,13 +220,11 @@ function createCard(movie) {
     title.textContent = movie.title;
     card.appendChild(title);
 
+    // Clicking the card opens the details page
     card.style.cursor = "pointer";
-
-card.addEventListener("click", function (event) {
-    event.stopPropagation();
-    window.location.href = "movie.html?id=" + movie.id;
-});
-
+    card.addEventListener("click", function () {
+        window.location.href = "movie.html?id=" + movie.id;
+    });
 
     var info = document.createElement("p");
     info.className = "meta";
@@ -178,57 +233,31 @@ card.addEventListener("click", function (event) {
     info.textContent = year + " ⭐ " + rating;
     card.appendChild(info);
 
-    // Show user's personal rating
-var watchlist = getWatchlist();
+    // Show the user's own rating
+    var savedMovie = getWatchlist().find(function (item) {
+        return item.id === movie.id;
+    });
 
-var savedMovie = watchlist.find(function (item) {
-    return item.id === movie.id;
-});
-
-if (savedMovie && savedMovie.userRating > 0) {
-
-    var userRating = document.createElement("p");
-
-    userRating.className = "user-rating";
-
-    userRating.textContent =
-        "Your Rating: " +
-        "★".repeat(savedMovie.userRating) +
-        "☆".repeat(5 - savedMovie.userRating);
-
-    card.appendChild(userRating);
-}
+    if (savedMovie && savedMovie.userRating > 0) {
+        var userRating = document.createElement("p");
+        userRating.className = "user-rating";
+        userRating.textContent = "Your Rating: " +
+            "★".repeat(savedMovie.userRating) +
+            "☆".repeat(5 - savedMovie.userRating);
+        card.appendChild(userRating);
+    }
 
     var button = document.createElement("button");
     button.textContent = "Add to Watchlist";
-    card.appendChild(button);
-    button.addEventListener("click", function () {
-        event.stopPropagation(); 
+    button.addEventListener("click", function (event) {
+        event.stopPropagation(); // don't open the details page
         addToWatchlist(movie);
         button.textContent = "Added!";
         button.disabled = true;
     });
+    card.appendChild(button);
+
     return card;
-}
-
-function addToWatchlist(movie) {
-    var watchlist = getWatchlist();
-
-    var alreadyExists = watchlist.some(function (item) {
-        return item.id === movie.id;
-    });
-
-    if (alreadyExists) {
-        alert("This movie is already in your watchlist!");
-        return;
-    }
-
-    movie.status = "To Watch";
-    movie.userRating = 0;
-    movie.comment = "";
-
-    watchlist.push(movie);
-    saveWatchlist(watchlist);
 }
 
 function showMovies(movies) {
@@ -240,7 +269,7 @@ function showMovies(movies) {
     });
 }
 
-function Watchlist(){
+function Watchlist() {
     window.location.href = "../pages/watchlist.html";
 }
 
@@ -263,9 +292,67 @@ function addToWatchlist(movie) {
     watchlist.push(movie);
     saveWatchlist(watchlist);
 }
+
 function clearMyData() {
     if (confirm("Are you sure you want to clear all your data? This cannot be undone.")) {
         localStorage.clear();
         location.reload();
     }
+}
+
+// Greeting, visit counter and live clock
+function startExtras() {
+    var visits = Number(sessionStorage.getItem("visits")) + 1;
+    sessionStorage.setItem("visits", visits);
+
+    showGreeting();
+    updateClock();
+    setInterval(updateClock, 1000);
+}
+
+// Shows the greeting, or the name box if we don't know the name yet
+function showGreeting() {
+    var name = localStorage.getItem("userName");
+
+    document.getElementById("nameBox").style.display = name ? "none" : "block";
+    document.getElementById("greeting").textContent = name
+        ? "Hello, " + name + "! Visits in this tab: " + sessionStorage.getItem("visits")
+        : "Welcome to Popcorn Picks!";
+}
+
+function saveName() {
+    var name = document.getElementById("nameInput").value.trim();
+
+    if (name) {
+        localStorage.setItem("userName", name);
+        showGreeting();
+    }
+}
+
+function updateClock() {
+    document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+}
+// Switches tab and resets the search and filters
+function showTab(path) {
+    document.getElementById("searchBox").value = "";
+    document.getElementById("genreSelect").value = "All";
+    document.getElementById("ratingSelect").value = "0";
+    document.getElementById("sortSelect").value = "popular";
+    loadMovies(path, 1);
+}
+
+// Lists that TMDB can't filter, so we filter them ourselves
+function isFixedList() {
+    return currentPath.indexOf("/search/") === 0 ||
+        currentPath.indexOf("/movie/top_rated") === 0 ||
+        currentPath.indexOf("primary_release_date.gte") !== -1;}
+// Movies first released in cinemas in the last 45 days
+function showNowPlaying() {
+    var today = new Date();
+    var start = new Date();
+    start.setDate(today.getDate() - 45);
+
+    showTab("/discover/movie?primary_release_date.gte=" + start.toISOString().slice(0, 10) +
+        "&primary_release_date.lte=" + today.toISOString().slice(0, 10) +
+        "&with_release_type=2|3&sort_by=popularity.desc&");
 }

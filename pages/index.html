@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,32 +8,52 @@
     <link rel="stylesheet" href="../style/style.css">
 
 </head>
+
 <body onload="applyTheme(); startApp()">
     <header>
         <h1>🍿 Popcorn Picks</h1>
         <p id="greeting"></p>
+        <div id="nameBox" style="display: none;">
+            <input type="text" id="nameInput" placeholder="What's your name?">
+            <button onclick="saveName()">Save</button>
+        </div>
         <nav>
             <button onclick="history.back()">⬅ Back</button>
             <button onclick="location.reload()">🔄 Reload</button>
             <button onclick="clearMyData()">🗑 Clear my data</button>
             <button onclick="Watchlist()">🎬 Watchlist</button>
-        <button id="themeToggle" onclick="toggleTheme()">
-    🌙 Dark Mode
-</button>
+            <button id="themeToggle" onclick="toggleTheme()">
+                🌙 Dark Mode
+            </button>
         </nav>
     </header>
 
     <main>
-
+        <p>
+            <button onclick="showTab('/movie/popular?')">🔥 Popular</button>
+            <button onclick="showTab('/movie/top_rated?')">🏆 Top rated</button>
+            <button onclick="showNowPlaying()">🎞 Now playing</button>
+        </p>
         <!-- Filters -->
         <section id="filters">
-            <input type="text" id="searchBox" placeholder="Search by title..."
-                   onfocus="this.classList.add('focused')"
-                   onblur="this.classList.remove('focused')">
+            <input type="text" id="searchBox" placeholder="Search by title..." onfocus="this.classList.add('focused')"
+                onblur="this.classList.remove('focused')">
             <button onclick="searchMovies()">🔍 Search</button>
 
             <select id="genreSelect" onchange="filterMovies()">
                 <option value="All">All genres</option>
+            </select>
+
+            <select id="ratingSelect" onchange="filterMovies()">
+                <option value="0">Any rating</option>
+                <option value="6">6+ ⭐</option>
+                <option value="7">7+ ⭐</option>
+                <option value="8">8+ ⭐</option>
+            </select>
+            <select id="sortSelect" onchange="filterMovies()">
+                <option value="popular">Most popular</option>
+                <option value="rating">Highest rated</option>
+                <option value="year">Newest</option>
             </select>
 
             <button onclick="surpriseMe()">🎲 Surprise me!</button>
@@ -46,17 +67,40 @@
         <p style="text-align: center;">
             <button id="loadMoreBtn" onclick="loadMoreMovies()">⬇ Load more</button>
         </p>
-       
+        <section class="panel">
+            <h2>➕ Suggest a Movie</h2>
+            <form name="suggestForm" onsubmit="addSuggestion(event)">
+                <label>Title: <input type="text" name="movieTitle"></label>
+                <label>Year: <input type="text" name="movieYear" size="6"></label>
+                <label>Genre:
+                    <select name="movieGenre">
+                        <option>Action</option>
+                        <option>Comedy</option>
+                        <option>Drama</option>
+                        <option>Sci-Fi</option>
+                        <option>Animation</option>
+                        <option>Horror</option>
+                    </select>
+                </label>
+                <label>Rating (0-10): <input type="text" name="movieRating" size="4"></label>
+                <button type="submit">Add movie</button>
+            </form>
+            <p id="formMsg"></p>
+            <ul id="suggestList"></ul>
+        </section>
+
     </main>
 
     <footer>
         <p>Popcorn Picks &copy;</p>
+        <p id="clock"></p>
     </footer>
     <script src="../script/config.js"></script>
-<script src="../script/storage.js"></script>
-<script src="../script/script.js"></script>
+    <script src="../script/storage.js"></script>
+    <script src="../script/script.js"></script>
     <script src="../script/watchlist.js"></script>
-<script src="../script/theme.js"></script>
+    <script src="../script/theme.js"></script>
+    <script src="../script/suggest.js"></script>
 </body>
+
 </html>
-    
