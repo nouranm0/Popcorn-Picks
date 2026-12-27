@@ -13,10 +13,11 @@
     <header>
         <h1>🍿 Popcorn Picks</h1>
         <p id="greeting"></p>
-        <div id="nameBox" style="display: none;">
-            <input type="text" id="nameInput" placeholder="What's your name?">
-            <button onclick="saveName()">Save</button>
-        </div>
+        <p id="authLinks">
+            <a href="login.html" class="auth-btn">Log in</a>
+            <a href="register.html" class="auth-btn register">Register</a>
+        </p>
+        <button id="logoutBtn" onclick="logout()" style="display: none;">Log out</button>
         <nav>
             <button onclick="history.back()">⬅ Back</button>
             <button onclick="location.reload()">🔄 Reload</button>
@@ -101,6 +102,7 @@
     <script src="../script/watchlist.js"></script>
     <script src="../script/theme.js"></script>
     <script src="../script/suggest.js"></script>
+    <script src="../script/auth.js"></script>
 </body>
 
 </html>

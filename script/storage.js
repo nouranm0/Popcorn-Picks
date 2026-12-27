@@ -1,8 +1,12 @@
-var STORAGE_KEY = "popcornWatchlist";
+// Each user gets their own saved data; guests share the original one
+function getUserKey(base) {
+    var user = localStorage.getItem("currentUser");
+    return user ? base + "_" + user : base;
+}
 
 function getWatchlist() {
     try {
-        var movies = localStorage.getItem(STORAGE_KEY);
+        var movies = localStorage.getItem(getUserKey("popcornWatchlist"));
         if (!movies) return [];
 
         var parsedMovies = JSON.parse(movies);
@@ -14,8 +18,5 @@ function getWatchlist() {
 }
 
 function saveWatchlist(movies) {
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(movies)
-    );
+    localStorage.setItem(getUserKey("popcornWatchlist"), JSON.stringify(movies));
 }
