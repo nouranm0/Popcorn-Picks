@@ -2,6 +2,15 @@
 var IMAGE_URL = "https://image.tmdb.org/t/p/w342";
 
 function startWatchlist() {
+    if (!localStorage.getItem("currentUser")) {
+        document.getElementById("loginRequired").classList.remove("hidden");
+        document.getElementById("stats").classList.add("hidden");
+        document.getElementById("watchlistControls").classList.add("hidden");
+        document.getElementById("watchlistGrid").classList.add("hidden");
+        document.getElementById("watchEmpty").classList.add("hidden");
+        return;
+    }
+
     try {
         displayWatchlist();
         updateStats();

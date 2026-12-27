@@ -35,7 +35,15 @@ function getJSON(path, onSuccess) {
 
     request.onload = function () {
         if (request.status === 200) {
-            onSuccess(JSON.parse(request.responseText));
+            var data;
+            try {
+                data = JSON.parse(request.responseText);
+            } catch (error) {
+                console.error("TMDB returned invalid JSON.", error);
+                status.textContent = "The movie service returned an invalid response.";
+                return;
+            }
+            onSuccess(data);
         } else {
             status.textContent = "Could not load movies (error " + request.status + ").";
         }
@@ -129,7 +137,8 @@ function getShownMovies() {
     var rating = Number(document.getElementById("ratingSelect").value);
 
     return allMovies.filter(function (movie) {
-        var genreOk = genre === "All" || movie.genre_ids.indexOf(Number(genre)) !== -1;
+        var genreIds = movie.genre_ids || [];
+        var genreOk = genre === "All" || genreIds.indexOf(Number(genre)) !== -1;
         return genreOk && movie.vote_average >= rating;
     });
 }
@@ -205,7 +214,7 @@ function showSurprise(movies) {
     box.classList.remove("hidden");
 }
 
-function createCard(movie) {
+function createCard(movie, savedMovies) {
     var card = document.createElement("div");
     card.className = "card";
 
@@ -234,11 +243,12 @@ function createCard(movie) {
     card.appendChild(info);
 
     // Show the user's own rating
-    var savedMovie = getWatchlist().find(function (item) {
+    var isLoggedIn = Boolean(localStorage.getItem("currentUser"));
+    var savedMovie = isLoggedIn && (savedMovies || getWatchlist()).find(function (item) {
         return item.id === movie.id;
     });
 
-    if (savedMovie && savedMovie.userRating > 0) {
+    if (savedMovie && savedMovie.status === "Watched" && savedMovie.userRating > 0) {
         var userRating = document.createElement("p");
         userRating.className = "user-rating";
         userRating.textContent = "Your Rating: " +
@@ -248,12 +258,20 @@ function createCard(movie) {
     }
 
     var button = document.createElement("button");
-    button.textContent = "Add to Watchlist";
+    button.textContent = savedMovie
+        ? "In Watchlist"
+        : isLoggedIn ? "Add to Watchlist" : "Log in to save";
+    button.disabled = Boolean(savedMovie);
     button.addEventListener("click", function (event) {
         event.stopPropagation(); // don't open the details page
-        addToWatchlist(movie);
-        button.textContent = "Added!";
-        button.disabled = true;
+        if (!isLoggedIn) {
+            window.location.href = "login.html";
+            return;
+        }
+        if (addToWatchlist(movie)) {
+            button.textContent = "Added!";
+            button.disabled = true;
+        }
     });
     card.appendChild(button);
 
@@ -262,18 +280,23 @@ function createCard(movie) {
 
 function showMovies(movies) {
     var grid = document.getElementById("movieGrid");
+    var savedMovies = localStorage.getItem("currentUser") ? getWatchlist() : [];
     grid.innerHTML = "";
 
     movies.forEach(function (movie) {
-        grid.appendChild(createCard(movie));
+        grid.appendChild(createCard(movie, savedMovies));
     });
 }
 
 function Watchlist() {
-    window.location.href = "../pages/watchlist.html";
+    window.location.href = localStorage.getItem("currentUser")
+        ? "watchlist.html"
+        : "login.html";
 }
 
 function addToWatchlist(movie) {
+    if (!localStorage.getItem("currentUser")) return false;
+
     var watchlist = getWatchlist();
 
     var alreadyExists = watchlist.some(function (item) {
@@ -281,33 +304,31 @@ function addToWatchlist(movie) {
     });
 
     if (alreadyExists) {
-        alert("This movie is already in your watchlist!");
-        return;
+        return false;
     }
 
-    movie.status = "To Watch";
-    movie.userRating = 0;
-    movie.comment = "";
+    var savedMovie = Object.assign({}, movie, {
+        status: "To Watch",
+        userRating: 0,
+        comment: ""
+    });
 
-    watchlist.push(movie);
+    watchlist.push(savedMovie);
     saveWatchlist(watchlist);
+    return true;
 }
 
 function clearMyData() {
-    if (confirm("Clear your watchlist and suggestions? This cannot be undone.")) {
+    if (confirm("Clear your watchlist? This cannot be undone.")) {
         localStorage.removeItem(getUserKey("popcornWatchlist"));
-        localStorage.removeItem(getUserKey("suggestedMovies"));
         localStorage.removeItem(getUserKey("visits"));
         location.reload();
     }
 }
 
-// Greeting, visit counter and live clock
-// Greeting, visit counter and live clock
+// Greeting and visit counter
 function startExtras() {
     showGreeting();
-    updateClock();
-    setInterval(updateClock, 1000);
 }
 
 // Only logged-in users get a greeting, with their own visit count
@@ -326,11 +347,6 @@ function showGreeting() {
     document.getElementById("authLinks").style.display = name ? "none" : "";
     document.getElementById("logoutBtn").style.display = name ? "" : "none";
 }
-
-
-function updateClock() {
-    document.getElementById("clock").textContent = new Date().toLocaleTimeString();
-}
 // Switches tab and resets the search and filters
 function showTab(path) {
     document.getElementById("searchBox").value = "";
@@ -344,7 +360,8 @@ function showTab(path) {
 function isFixedList() {
     return currentPath.indexOf("/search/") === 0 ||
         currentPath.indexOf("/movie/top_rated") === 0 ||
-        currentPath.indexOf("primary_release_date.gte") !== -1;}
+        currentPath.indexOf("primary_release_date.gte") !== -1;
+}
 // Movies first released in cinemas in the last 45 days
 function showNowPlaying() {
     var today = new Date();

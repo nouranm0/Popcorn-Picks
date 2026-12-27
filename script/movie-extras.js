@@ -27,8 +27,7 @@ function showTrailer(box, movieId) {
         link.href = "https://www.youtube.com/watch?v=" + trailer.key;
         link.target = "_blank";
         link.textContent = "▶ Watch trailer";
-        link.style.cssText = "display: inline-block; background: #c0392b; color: white; " +
-        "padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: bold;";
+        link.className = "trailer-link";
         box.appendChild(link);
     });
 }
@@ -44,7 +43,7 @@ function showRecommendations(row, movieId) {
             var card = document.createElement("a");
             card.href = "movie.html?id=" + movie.id;
             card.className = "card";
-            card.style.width = "140px";
+            card.classList.add("recommendation-card");
 
             if (movie.poster_path) {
                 var poster = document.createElement("img");
@@ -72,9 +71,7 @@ function showRecommendations(row, movieId) {
     var heading = document.createElement("h2");
     heading.textContent = "You might also like";
     var row = document.createElement("div");
-    row.style.display = "flex";
-    row.style.flexWrap = "wrap";
-    row.style.gap = "12px";
+    row.className = "recommendations";
 
     page.appendChild(trailerBox);
     page.appendChild(heading);

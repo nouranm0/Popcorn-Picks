@@ -95,6 +95,8 @@ function displayMovieDetails() {
 }
 // Find this movie in localStorage
 function getCurrentMovieRecord() {
+    if (!localStorage.getItem("currentUser")) return null;
+
     var movies = getWatchlist();
 
     return movies.find(function (movie) {
@@ -113,15 +115,21 @@ function displayMyActivity() {
         notInWatchlist.style.display = "block";
         activity.style.display = "none";
 
-        document.getElementById("addMovieBtn").onclick = addCurrentMovie;
+        var addButton = document.getElementById("addMovieBtn");
+        if (localStorage.getItem("currentUser")) {
+            addButton.textContent = "Add to Watchlist";
+            addButton.onclick = addCurrentMovie;
+        } else {
+            addButton.textContent = "Log in to save";
+            addButton.onclick = function () {
+                window.location.href = "login.html";
+            };
+        }
         return;
     }
 
     notInWatchlist.style.display = "none";
     activity.style.display = "block";
-
-    document.getElementById("movieStatusSelect").value =
-        record.status || "To Watch";
 
     if (record.status === "Watching") {
         record.status = "To Watch";
@@ -134,13 +142,16 @@ function displayMyActivity() {
             }
         });
         saveWatchlist(savedMovies);
-        document.getElementById("movieStatusSelect").value = "To Watch";
     }
+
+    document.getElementById("movieStatusSelect").value = record.status || "To Watch";
 
     document.getElementById("movieComment").value =
         record.comment || "";
 
     document.getElementById("ratingSection").style.display =
+        record.status === "Watched" ? "block" : "none";
+    document.getElementById("commentSection").style.display =
         record.status === "Watched" ? "block" : "none";
     displayStars(record.status === "Watched" ? (record.userRating || 0) : 0);
 
@@ -153,6 +164,11 @@ function displayMyActivity() {
 
 // Add current movie
 function addCurrentMovie() {
+    if (!localStorage.getItem("currentUser")) {
+        window.location.href = "login.html";
+        return;
+    }
+
     var movies = getWatchlist();
 
     var newMovie = {
@@ -184,22 +200,17 @@ function updateStatus() {
     movies = movies.map(function (movie) {
         if (movie.id === currentMovie.id) {
             movie.status = newStatus;
+            if (newStatus !== "Watched") movie.userRating = 0;
         }
-
         return movie;
     });
 
     saveWatchlist(movies);
-    var status = document.getElementById("movieStatusSelect").value;
     document.getElementById("ratingSection").style.display =
-        status === "Watched" ? "block" : "none";
-    if (status !== "Watched") {
-        movies.forEach(function (movie) {
-            if (movie.id === currentMovie.id) movie.userRating = 0;
-        });
-        saveWatchlist(movies);
-        displayStars(0);
-    }
+        newStatus === "Watched" ? "block" : "none";
+    document.getElementById("commentSection").style.display =
+        newStatus === "Watched" ? "block" : "none";
+    if (newStatus !== "Watched") displayStars(0);
     showActivityMessage("Status updated!");
 }
 
@@ -211,13 +222,11 @@ function displayStars(rating) {
 
     for (var i = 1; i <= 5; i++) {
         var star = document.createElement("button");
-
+        star.type = "button";
+        star.className = "rating-star";
+        star.setAttribute("aria-label", "Rate " + i + " out of 5 stars");
+        star.title = "Rate " + i + " out of 5";
         star.textContent = i <= rating ? "★" : "☆";
-        star.style.fontSize = "28px";
-        star.style.color = "#f5b301";
-        star.style.background = "none";
-        star.style.border = "none";
-        star.style.cursor = "pointer";
 
         star.addEventListener("click", function (event) {
             var selectedRating = Number(event.currentTarget.value);

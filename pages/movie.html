@@ -10,11 +10,11 @@
 </head>
 
 <body onload="applyTheme(); startMoviePage()">
-        <header>
+    <header>
         <h1>🍿 Popcorn Picks</h1>
         <nav>
-            <a href="../pages/index.html">Home</a>
-            <a href="../pages/watchlist.html">My Watchlist</a>
+            <a href="index.html">Home</a>
+            <a href="watchlist.html">My Watchlist</a>
             <button id="themeToggle" onclick="toggleTheme()">
                 🌙 Dark Mode
             </button>
@@ -49,14 +49,16 @@
                     <p id="ratingText">No rating yet</p>
                 </div>
 
-                <h3>My Comment</h3>
-                <textarea
-                    id="movieComment"
-                    placeholder="Write your thoughts about this movie..."
-                    rows="4">
-                </textarea>
+                <div id="commentSection">
+                    <h3>My Comment</h3>
+                    <textarea
+                        id="movieComment"
+                        placeholder="Write your thoughts about this movie..."
+                        rows="4">
+                    </textarea>
 
-                <button id="saveCommentBtn">Save Comment</button>
+                    <button id="saveCommentBtn">Save Comment</button>
+                </div>
                 <button id="removeMovieBtn">Remove from Watchlist</button>
 
                 <p id="activityMessage"></p>
@@ -68,7 +70,7 @@
     <script src="../script/storage.js"></script>
     <script src="../script/movie.js"></script>
     <script src="../script/movie-extras.js"></script>
-<script src="../script/theme.js"></script>
+    <script src="../script/theme.js"></script>
 
 </body>
 </html>

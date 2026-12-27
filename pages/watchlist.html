@@ -9,13 +9,11 @@
     <link rel="stylesheet" href="../style/style.css">
 </head>
 <body onload="applyTheme(); startWatchlist()">
-   
-    
     <header>
         <h1>🍿 My Watchlist</h1>
 
         <nav>
-            <a href="../pages/index.html">Home</a>
+            <a href="index.html">Home</a>
             <button onclick="clearWatchlist()">Clear All</button>
              <button id="themeToggle" onclick="toggleTheme()">
     🌙 Dark Mode
@@ -24,36 +22,30 @@
     </header>
 
     <main>
-
-        <section id="stats">
-            <!-- Statistics -->
+        <section id="loginRequired" class="login-required hidden">
+            <h2>Log in to view your watchlist</h2>
+            <p>Your saved movies are available after you log in or create an account.</p>
+            <a class="login-required-link" href="login.html">Log in</a>
+            <a class="login-required-link secondary" href="register.html">Create an account</a>
         </section>
 
-        
-<section id="watchlistControls">
+        <section id="stats" aria-live="polite"></section>
 
-    <input
-        type="text"
-        id="watchSearch"
-        placeholder="Search movies..."
-        oninput="displayWatchlist()"
-    >
-
-    <select id="statusFilter" onchange="displayWatchlist()">
-        <option value="All">All Movies</option>
-        <option value="To Watch">To Watch</option>
-        <option value="Watched">Watched</option>
-    </select>
-
-    <select id="sortBy" onchange="displayWatchlist()">
-        <option value="default">Sort By</option>
-        <option value="title">Name (A-Z)</option>
-        <option value="year">Release Year (Newest)</option>
-        <option value="rating">My Rating (Highest)</option>
-        <option value="tmdb">TMDB Rating (Highest)</option>
-    </select>
-
-</section>
+        <section id="watchlistControls" aria-label="Watchlist controls">
+            <input type="search" id="watchSearch" placeholder="Search movies..." aria-label="Search watchlist" oninput="displayWatchlist()">
+            <select id="statusFilter" aria-label="Filter by status" onchange="displayWatchlist()">
+                <option value="All">All Movies</option>
+                <option value="To Watch">To Watch</option>
+                <option value="Watched">Watched</option>
+            </select>
+            <select id="sortBy" aria-label="Sort movies" onchange="displayWatchlist()">
+                <option value="default">Sort By</option>
+                <option value="title">Name (A-Z)</option>
+                <option value="year">Release Year (Newest)</option>
+                <option value="rating">My Rating (Highest)</option>
+                <option value="tmdb">TMDB Rating (Highest)</option>
+            </select>
+        </section>
 
         <section id="watchlistGrid">
             <!-- Movie cards -->
@@ -65,8 +57,8 @@
 
     </main>
 
-<script src="../script/storage.js"></script>
-<script src="../script/theme.js"></script>
-<script src="../script/watchlist.js"></script>
+    <script src="../script/storage.js"></script>
+    <script src="../script/watchlist.js"></script>
+    <script src="../script/theme.js"></script>
 </body>
 </html>
