@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in - Popcorn Picks</title>
+    <link rel="stylesheet" href="../style/style.css">
+</head>
+<body onload="applyTheme()">
+    <header>
+        <h1>🍿 Popcorn Picks</h1>
+        <button id="themeToggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+    </header>
+
+    <main style="max-width: 400px;">
+        <section class="panel">
+            <h2>Log in</h2>
+            <form name="authForm" onsubmit="login(event)">
+                <label>Username: <input type="text" name="username" required></label>
+                <label>Password: <input type="password" name="password" required minlength="4"></label>
+                <button type="submit">Log in</button>
+            </form>
+            <p id="authMsg" class="error"></p>
+            <p>New here? <a href="register.html">Register</a></p>
+            <p><a href="index.html">Continue without an account</a></p>
+        </section>
+    </main>
+
+    <script src="../script/theme.js"></script>
+    <script src="../script/auth.js"></script>
+</body>
+</html>
