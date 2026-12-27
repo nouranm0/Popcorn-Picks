@@ -294,40 +294,39 @@ function addToWatchlist(movie) {
 }
 
 function clearMyData() {
-    if (confirm("Are you sure you want to clear all your data? This cannot be undone.")) {
-        localStorage.clear();
+    if (confirm("Clear your watchlist and suggestions? This cannot be undone.")) {
+        localStorage.removeItem(getUserKey("popcornWatchlist"));
+        localStorage.removeItem(getUserKey("suggestedMovies"));
+        localStorage.removeItem(getUserKey("visits"));
         location.reload();
     }
 }
 
 // Greeting, visit counter and live clock
+// Greeting, visit counter and live clock
 function startExtras() {
-    var visits = Number(sessionStorage.getItem("visits")) + 1;
-    sessionStorage.setItem("visits", visits);
-
     showGreeting();
     updateClock();
     setInterval(updateClock, 1000);
 }
 
-// Shows the greeting, or the name box if we don't know the name yet
+// Only logged-in users get a greeting, with their own visit count
 function showGreeting() {
-    var name = localStorage.getItem("userName");
-
-    document.getElementById("nameBox").style.display = name ? "none" : "block";
-    document.getElementById("greeting").textContent = name
-        ? "Hello, " + name + "! Visits in this tab: " + sessionStorage.getItem("visits")
-        : "Welcome to Popcorn Picks!";
-}
-
-function saveName() {
-    var name = document.getElementById("nameInput").value.trim();
+    var name = localStorage.getItem("currentUser");
+    var text = "";
 
     if (name) {
-        localStorage.setItem("userName", name);
-        showGreeting();
+        var key = "visits_" + name;
+        var visits = Number(localStorage.getItem(key)) + 1;
+        localStorage.setItem(key, visits);
+        text = "Hello, " + name + "! Visits: " + visits;
     }
+
+    document.getElementById("greeting").textContent = text;
+    document.getElementById("authLinks").style.display = name ? "none" : "";
+    document.getElementById("logoutBtn").style.display = name ? "" : "none";
 }
+
 
 function updateClock() {
     document.getElementById("clock").textContent = new Date().toLocaleTimeString();
